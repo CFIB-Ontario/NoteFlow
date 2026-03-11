@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="50%" style="stop-color:#8b5cf6"/>
+      <stop offset="100%" style="stop-color:#a855f7"/>
+    </linearGradient>
+    <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fef3c7"/>
+      <stop offset="100%" style="stop-color:#fde68a"/>
+    </linearGradient>
+    <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#34d399"/>
+      <stop offset="100%" style="stop-color:#10b981"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#bgGrad)"/>
+  
+  <!-- Inner glow -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+  
+  <!-- Note paper (back) -->
+  <g filter="url(#shadow)">
+    <rect x="140" y="100" width="180" height="220" rx="12" fill="url(#noteGrad)" transform="rotate(-8, 230, 210)"/>
+    <line x1="160" y1="150" x2="290" y2="140" stroke="#d97706" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="rotate(-8, 230, 210)"/>
+    <line x1="160" y1="180" x2="270" y2="170" stroke="#d97706" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="rotate(-8, 230, 210)"/>
+    <line x1="160" y1="210" x2="250" y2="200" stroke="#d97706" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="rotate(-8, 230, 210)"/>
+  </g>
+  
+  <!-- Note paper (front) -->
+  <g filter="url(#shadow)">
+    <rect x="170" y="130" width="180" height="220" rx="12" fill="white"/>
+    <rect x="170" y="130" width="180" height="220" rx="12" fill="url(#noteGrad)" opacity="0.3"/>
+    
+    <!-- Lines on note -->
+    <line x1="195" y1="180" x2="325" y2="180" stroke="#92400e" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    <line x1="195" y1="210" x2="310" y2="210" stroke="#92400e" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    <line x1="195" y1="240" x2="295" y2="240" stroke="#92400e" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+  </g>
+  
+  <!-- Checkmark circle -->
+  <g filter="url(#shadow)">
+    <circle cx="340" cy="340" r="70" fill="url(#checkGrad)"/>
+    <circle cx="340" cy="340" r="60" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+    
+    <!-- Checkmark -->
+    <path d="M305 340 L330 365 L380 310" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <!-- Flow dots connecting note to check -->
+  <circle cx="290" cy="300" r="6" fill="white" opacity="0.8"/>
+  <circle cx="305" cy="315" r="5" fill="white" opacity="0.6"/>
+  <circle cx="318" cy="328" r="4" fill="white" opacity="0.4"/>
+</svg>

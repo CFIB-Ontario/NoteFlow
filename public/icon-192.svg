@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="50%" style="stop-color:#8b5cf6"/>
+      <stop offset="100%" style="stop-color:#a855f7"/>
+    </linearGradient>
+    <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fef3c7"/>
+      <stop offset="100%" style="stop-color:#fde68a"/>
+    </linearGradient>
+    <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#34d399"/>
+      <stop offset="100%" style="stop-color:#10b981"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="192" height="192" rx="40" fill="url(#bgGrad)"/>
+  
+  <!-- Note paper -->
+  <rect x="35" y="30" width="80" height="95" rx="6" fill="url(#noteGrad)" transform="rotate(-6, 75, 77)"/>
+  <rect x="50" y="40" width="80" height="95" rx="6" fill="white"/>
+  <line x1="62" y1="60" x2="118" y2="60" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <line x1="62" y1="75" x2="110" y2="75" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <line x1="62" y1="90" x2="100" y2="90" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  
+  <!-- Checkmark circle -->
+  <circle cx="130" cy="130" r="35" fill="url(#checkGrad)"/>
+  <path d="M112 130 L125 143 L150 115" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Flow dots -->
+  <circle cx="105" cy="108" r="3" fill="white" opacity="0.8"/>
+  <circle cx="112" cy="116" r="2.5" fill="white" opacity="0.6"/>
+</svg>
