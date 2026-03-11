@@ -5,12 +5,14 @@ import {
   collection,
   doc,
   getDocs,
+  setDoc,
   deleteDoc,
   writeBatch,
   Timestamp,
   onSnapshot,
   Unsubscribe
 } from 'firebase/firestore';
+// setDoc is used in syncToFirebase
 import firebaseConfig from './config';
 import { Note, Task, Page, KanbanColumn } from '../types';
 
@@ -55,14 +57,18 @@ export const getDb = (): Firestore | null => {
   return db;
 };
 
-// User ID for multi-device sync (using a simple device ID or you can implement auth)
-const getUserId = (): string => {
-  let userId = localStorage.getItem('noteflow_user_id');
-  if (!userId) {
-    userId = 'user_' + Math.random().toString(36).substring(2, 15);
-    localStorage.setItem('noteflow_user_id', userId);
-  }
-  return userId;
+// Use a FIXED user ID so all your devices share the same data
+// This is tied to your Firebase project - all devices using this app will share data
+const SHARED_USER_ID = 'noteflow_shared_user';
+
+// Get the shared user ID (same for all devices)
+export const getUserId = (): string => {
+  return SHARED_USER_ID;
+};
+
+// Get sync code (for display purposes)
+export const getSyncCode = (): string => {
+  return 'SHARED';
 };
 
 // Collection paths
@@ -118,7 +124,6 @@ export const syncToFirebase = async (
     const batch = writeBatch(firestore);
     const userId = getUserId();
 
-    // Clear existing data and add new data
     // Sync notes
     for (const note of notes) {
       const noteRef = doc(firestore, getCollectionPath('notes'), note.id);
@@ -149,7 +154,8 @@ export const syncToFirebase = async (
       lastSync: Timestamp.now(),
       noteCount: notes.length,
       taskCount: tasks.length,
-      pageCount: pages.length
+      pageCount: pages.length,
+      syncCode: getSyncCode()
     }, { merge: true });
 
     await batch.commit();
@@ -157,6 +163,7 @@ export const syncToFirebase = async (
     // Update last sync time
     localStorage.setItem('noteflow_last_sync', new Date().toISOString());
     
+    console.log('✅ Synced to Firebase successfully');
     return { success: true };
   } catch (error: any) {
     console.error('Error syncing to Firebase:', error);
@@ -182,12 +189,15 @@ export const fetchFromFirebase = async (): Promise<{
   }
 
   try {
+    console.log('📥 Fetching from Firebase, user:', getUserId());
+    
     // Fetch notes
     const notesSnapshot = await getDocs(collection(firestore, getCollectionPath('notes')));
     const notes: Note[] = [];
     notesSnapshot.forEach((doc) => {
       notes.push(doc.data() as Note);
     });
+    console.log('  - Notes fetched:', notes.length);
 
     // Fetch tasks
     const tasksSnapshot = await getDocs(collection(firestore, getCollectionPath('tasks')));
@@ -195,6 +205,7 @@ export const fetchFromFirebase = async (): Promise<{
     tasksSnapshot.forEach((doc) => {
       tasks.push(doc.data() as Task);
     });
+    console.log('  - Tasks fetched:', tasks.length);
 
     // Fetch pages
     const pagesSnapshot = await getDocs(collection(firestore, getCollectionPath('pages')));
@@ -202,6 +213,7 @@ export const fetchFromFirebase = async (): Promise<{
     pagesSnapshot.forEach((doc) => {
       pages.push(doc.data() as Page);
     });
+    console.log('  - Pages fetched:', pages.length);
 
     // Fetch kanban columns
     const columnsSnapshot = await getDocs(collection(firestore, getCollectionPath('kanbanColumns')));
@@ -209,6 +221,7 @@ export const fetchFromFirebase = async (): Promise<{
     columnsSnapshot.forEach((doc) => {
       kanbanColumns.push(doc.data() as KanbanColumn);
     });
+    console.log('  - Kanban columns fetched:', kanbanColumns.length);
 
     return {
       success: true,
@@ -253,6 +266,8 @@ export const subscribeToChanges = (
     return null;
   }
 
+  console.log('🔄 Setting up real-time listeners for user:', getUserId());
+
   const unsubscribes: Unsubscribe[] = [];
 
   // Subscribe to notes
@@ -260,7 +275,10 @@ export const subscribeToChanges = (
     onSnapshot(collection(firestore, getCollectionPath('notes')), (snapshot) => {
       const notes: Note[] = [];
       snapshot.forEach((doc) => notes.push(doc.data() as Note));
+      console.log('📝 Real-time notes update:', notes.length);
       onNotesChange(notes);
+    }, (error) => {
+      console.error('Notes listener error:', error);
     })
   );
 
@@ -269,7 +287,10 @@ export const subscribeToChanges = (
     onSnapshot(collection(firestore, getCollectionPath('tasks')), (snapshot) => {
       const tasks: Task[] = [];
       snapshot.forEach((doc) => tasks.push(doc.data() as Task));
+      console.log('✅ Real-time tasks update:', tasks.length);
       onTasksChange(tasks);
+    }, (error) => {
+      console.error('Tasks listener error:', error);
     })
   );
 
@@ -278,7 +299,10 @@ export const subscribeToChanges = (
     onSnapshot(collection(firestore, getCollectionPath('pages')), (snapshot) => {
       const pages: Page[] = [];
       snapshot.forEach((doc) => pages.push(doc.data() as Page));
+      console.log('📁 Real-time pages update:', pages.length);
       onPagesChange(pages);
+    }, (error) => {
+      console.error('Pages listener error:', error);
     })
   );
 
@@ -287,12 +311,16 @@ export const subscribeToChanges = (
     onSnapshot(collection(firestore, getCollectionPath('kanbanColumns')), (snapshot) => {
       const columns: KanbanColumn[] = [];
       snapshot.forEach((doc) => columns.push(doc.data() as KanbanColumn));
+      console.log('📊 Real-time kanban update:', columns.length);
       onKanbanChange(columns);
+    }, (error) => {
+      console.error('Kanban listener error:', error);
     })
   );
 
   // Return a function to unsubscribe all
   return () => {
+    console.log('🔌 Unsubscribing from real-time listeners');
     unsubscribes.forEach((unsub) => unsub());
   };
 };

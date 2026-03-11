@@ -5,7 +5,7 @@ import { MainContent } from './components/MainContent';
 import { SettingsModal } from './components/SettingsModal';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { useFirebaseSync } from './hooks/useFirebaseSync';
+import { useAutoSync } from './hooks/useAutoSync';
 import { cn } from './utils/cn';
 
 function AppContent() {
@@ -27,8 +27,8 @@ function AppContent() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   
-  // Firebase sync
-  const firebaseSync = useFirebaseSync({
+  // Automatic Firebase sync
+  const syncStatus = useAutoSync({
     notes,
     tasks,
     pages,
@@ -74,7 +74,7 @@ function AppContent() {
       <MainContent 
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
-        firebaseSync={firebaseSync}
+        syncStatus={syncStatus.status}
       />
       <SettingsModal 
         isOpen={settingsOpen} 

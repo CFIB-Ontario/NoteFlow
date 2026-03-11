@@ -14,7 +14,7 @@ import { KanbanBoard } from './KanbanBoard';
 import { CompactListView } from './CompactListView';
 import { DailyOverview } from './DailyOverview';
 import { MonthlyCalendar } from './MonthlyCalendar';
-import { SyncButton } from './SyncButton';
+import SyncStatusIndicator, { SyncStatus } from './SyncStatusIndicator';
 import { cn } from '../utils/cn';
 import type { Note, Task } from '../types';
 import { format, isToday, startOfWeek, addDays, isSameDay } from 'date-fns';
@@ -22,27 +22,13 @@ import { format, isToday, startOfWeek, addDays, isSameDay } from 'date-fns';
 type SortType = 'recent' | 'alphabetical' | 'created' | 'priority' | 'dueDate';
 type LayoutType = 'grid' | 'list' | 'compact';
 
-interface FirebaseSyncProps {
-  syncStatus: 'synced' | 'syncing' | 'error' | 'offline';
-  lastSyncTime: Date | null;
-  isConfigured: boolean;
-  isOnline: boolean;
-  syncNow: () => Promise<void>;
-  pullFromCloud: () => Promise<void>;
-  enableRealtime: () => void;
-  disableRealtime: () => void;
-  isRealtimeEnabled: boolean;
-  syncError: string | null;
-  pendingChanges: number;
-}
-
 interface MainContentProps {
   onOpenSettings: () => void;
   onOpenShortcuts: () => void;
-  firebaseSync?: FirebaseSyncProps;
+  syncStatus?: SyncStatus;
 }
 
-export function MainContent({ onOpenSettings, onOpenShortcuts, firebaseSync }: MainContentProps) {
+export function MainContent({ onOpenSettings, onOpenShortcuts, syncStatus }: MainContentProps) {
   const {
     notes,
     tasks,
@@ -232,23 +218,7 @@ export function MainContent({ onOpenSettings, onOpenShortcuts, firebaseSync }: M
                 </button>
               )}
               <SearchBar />
-              {firebaseSync && (
-                <SyncButton
-                  syncStatus={firebaseSync.syncStatus}
-                  lastSyncTime={firebaseSync.lastSyncTime}
-                  isConfigured={firebaseSync.isConfigured}
-                  isOnline={firebaseSync.isOnline}
-                  syncNow={firebaseSync.syncNow}
-                  pullFromCloud={firebaseSync.pullFromCloud}
-                  enableRealtime={firebaseSync.enableRealtime}
-                  disableRealtime={firebaseSync.disableRealtime}
-                  isRealtimeEnabled={firebaseSync.isRealtimeEnabled}
-                  syncError={firebaseSync.syncError}
-                  pendingChanges={firebaseSync.pendingChanges}
-                  darkMode={darkMode}
-                  onOpenSettings={onOpenSettings}
-                />
-              )}
+              {syncStatus && <SyncStatusIndicator status={syncStatus} />}
               <CommandBar onOpenSettings={onOpenSettings} onOpenShortcuts={onOpenShortcuts} />
             </div>
           </div>
@@ -517,23 +487,7 @@ export function MainContent({ onOpenSettings, onOpenShortcuts, firebaseSync }: M
               </button>
             )}
             <SearchBar />
-            {firebaseSync && (
-              <SyncButton
-                syncStatus={firebaseSync.syncStatus}
-                lastSyncTime={firebaseSync.lastSyncTime}
-                isConfigured={firebaseSync.isConfigured}
-                isOnline={firebaseSync.isOnline}
-                syncNow={firebaseSync.syncNow}
-                pullFromCloud={firebaseSync.pullFromCloud}
-                enableRealtime={firebaseSync.enableRealtime}
-                disableRealtime={firebaseSync.disableRealtime}
-                isRealtimeEnabled={firebaseSync.isRealtimeEnabled}
-                syncError={firebaseSync.syncError}
-                pendingChanges={firebaseSync.pendingChanges}
-                darkMode={darkMode}
-                onOpenSettings={onOpenSettings}
-              />
-            )}
+            {syncStatus && <SyncStatusIndicator status={syncStatus} />}
             <CommandBar onOpenSettings={onOpenSettings} onOpenShortcuts={onOpenShortcuts} />
           </div>
 
